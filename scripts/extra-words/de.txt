@@ -16,3 +16,21 @@ app
 apps
 moin
 servus
+
+# Common colloquial contractions with an apostrophe (verb + 's), which
+# Hunspell does not list. Without them "wie geht's" gets "corrected".
+geht's
+gibt's
+wie's
+hab's
+ist's
+mach's
+wird's
+nimm's
+geh's
+komm's
+sag's
+gab's
+ging's
+passt's
+klappt's

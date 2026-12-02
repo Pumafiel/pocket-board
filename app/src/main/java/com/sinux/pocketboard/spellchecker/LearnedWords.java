@@ -88,6 +88,22 @@ public final class LearnedWords {
     private boolean dirty;
     private int unsavedChanges;
 
+    /**
+     * A learned word as shown in the editor.
+     */
+    public static final class Item {
+
+        public final String word;
+        public final int count;
+        public final long lastUsed;
+
+        Item(String word, int count, long lastUsed) {
+            this.word = word;
+            this.count = count;
+            this.lastUsed = lastUsed;
+        }
+    }
+
     private static final class Entry {
 
         int count;
@@ -147,6 +163,31 @@ public final class LearnedWords {
 
         return entry != null
                 && entry.count >= LEARN_THRESHOLD;
+    }
+
+    /**
+     * Every learned word (not the ones still being counted), for the
+     * editor. Unsorted; the caller orders them.
+     */
+    public synchronized List<Item> listLearned() {
+
+        List<Item> items = new ArrayList<>();
+
+        for (Map.Entry<String, Entry> item : entries.entrySet()) {
+
+            if (item.getValue().count >= LEARN_THRESHOLD) {
+
+                items.add(
+                        new Item(
+                                item.getKey(),
+                                item.getValue().count,
+                                item.getValue().lastUsed
+                        )
+                );
+            }
+        }
+
+        return items;
     }
 
     public synchronized int learnedCount() {
@@ -394,6 +435,43 @@ public final class LearnedWords {
         saveNow();
 
         return true;
+    }
+
+    /**
+     * Removes a word completely, so the keyboard treats it as
+     * unknown again (and its counter starts from zero).
+     */
+    public synchronized boolean forget(String word) {
+
+        if (entries.remove(normalize(word)) == null) {
+            return false;
+        }
+
+        saveNow();
+
+        return true;
+    }
+
+    /**
+     * Puts back a word removed with {@link #forget}, exactly as it
+     * was (for an "undo" after deleting).
+     */
+    public synchronized void restore(Item item) {
+
+        if (item == null || !isLearnable(item.word)) {
+            return;
+        }
+
+        entries.put(
+                normalize(item.word),
+                new Entry(
+                        Math.max(item.count, LEARN_THRESHOLD),
+                        item.lastUsed
+                )
+        );
+
+        evictIfNeeded();
+        saveNow();
     }
 
     public synchronized void clear() {

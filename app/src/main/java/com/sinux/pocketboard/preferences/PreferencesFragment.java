@@ -1,8 +1,8 @@
 package com.sinux.pocketboard.preferences;
 
 import android.Manifest;
-import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,7 +17,6 @@ import androidx.preference.SwitchPreference;
 
 import com.sinux.pocketboard.R;
 import com.sinux.pocketboard.spellchecker.LearnedWords;
-import com.sinux.pocketboard.utils.ToastMessageUtils;
 import com.sinux.pocketboard.utils.InputUtils;
 
 public class PreferencesFragment extends PreferenceFragmentCompat {
@@ -40,13 +39,13 @@ public class PreferencesFragment extends PreferenceFragmentCompat {
         initToastNotificationPref(context);
         initPhoneControlPref(context);
         initShowPanelPref();
-        initClearLearnedWordsPref(context);
+        initLearnedWordsPref(context);
 
         updateInputSubtypesPrefSummary();
     }
 
-    private void initClearLearnedWordsPref(Context context) {
-        Preference pref = findPreference(getString(R.string.ime_clear_learned_words_prefs_key));
+    private void initLearnedWordsPref(Context context) {
+        Preference pref = findPreference(getString(R.string.ime_learned_words_prefs_key));
 
         if (pref == null) {
             return;
@@ -55,23 +54,14 @@ public class PreferencesFragment extends PreferenceFragmentCompat {
         updateLearnedWordsSummary(context, pref);
 
         pref.setOnPreferenceClickListener(preference -> {
-            new AlertDialog.Builder(context)
-                    .setTitle(R.string.ime_clear_learned_words)
-                    .setMessage(R.string.ime_clear_learned_words_confirm)
-                    .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                        LearnedWords.get(context).clear();
-                        updateLearnedWordsSummary(context, pref);
-                        ToastMessageUtils.showMessage(context, R.string.ime_learned_words_cleared);
-                    })
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show();
+            startActivity(new Intent(context, LearnedWordsActivity.class));
             return true;
         });
     }
 
     private void updateLearnedWordsSummary(Context context, Preference pref) {
         pref.setSummary(getString(
-                R.string.ime_learned_words_count,
+                R.string.ime_learned_words_summary,
                 LearnedWords.get(context).learnedCount()
         ));
     }
@@ -190,6 +180,12 @@ public class PreferencesFragment extends PreferenceFragmentCompat {
     public void onResume() {
         super.onResume();
         updateInputSubtypesPrefSummary();
+
+        // The count changes while the editor is open.
+        Preference learnedWordsPref = findPreference(getString(R.string.ime_learned_words_prefs_key));
+        if (learnedWordsPref != null) {
+            updateLearnedWordsSummary(requireContext(), learnedWordsPref);
+        }
     }
 
     private void updateInputSubtypesPrefSummary() {

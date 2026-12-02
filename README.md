@@ -15,7 +15,7 @@ that the Titan Slim firmware already covers. Everything that differs from upstre
 |---|---|
 | Built-in dictionaries and correction engine for Spanish (AR), English and German, generated at build time | The external spellchecker requirement (no OpenBoard SpellChecker needed) |
 | Auto-correction and word suggestions, with real-usage frequency used to rank suggestions | Russian layouts (the layout files are still in `res/xml`, but no input type uses them) |
-| Learns names and slang you type, and `Backspace` right after a correction undoes it | SymPad (D-Pad, Home/End, Esc, media-key emulation and the SymPad editor) |
+| Learns names and slang you type, with an editor to search, add and delete them; `Backspace` right after a correction undoes it | SymPad (D-Pad, Home/End, Esc, media-key emulation and the SymPad editor) |
 | Fixed `SYM` symbol layer (digits and extra punctuation) | Virtual touchpad (swipe on the suggestions bar) |
 | Adjustable **Multipress speed** setting (slider plus number box) | `Fn` as `Ctrl` (the Titan Slim SystemUI already handles it) |
 | Emoji and special symbol palettes | Overlay (`SYSTEM_ALERT_WINDOW`) permission and installed-apps query |
@@ -90,6 +90,10 @@ is displayed. To go back to normal mode just press `SYM` again.
   for it to count as the next step of its alternate-character cycle (for example `u`, `ú`, `ü`). Range 150-1200 ms,
   default 750 ms. It can be set with the slider or by typing the number, and it takes effect immediately. Lower it if
   fast typing keeps landing on accents by accident.
+* **Apostrophes** inside a word stay part of it (`don't`, `it's`, `I'm`, `geht's`), so the part after the apostrophe is
+  never treated as a word of its own. An apostrophe at the start of a word (`'hello'`) is still an opening quote, and
+  a word that ends in one (`dogs'`) is left as typed. Typing a contraction without its apostrophe restores it (`dont`
+  becomes `don't`, `im` becomes `i'm`) unless what you typed is itself a word (`its`, `well`).
 * **Auto-capitalization** follows Android's sentence rule (after `. ! ?` and a space, and at the start of a field). On
   top of that, a run of two or more terminators followed by a space or newline (`...`, `?!`, `!!`) also capitalizes the
   next letter. A single `.` is still left to Android, so abbreviations such as `e.g. ` are not capitalized, and
@@ -183,11 +187,18 @@ not read (see [Known issues](#known-issues)). The keyboard keeps its own list in
 * **Where**: `learned-words.tsv` in the app's private storage (device-protected, the same place as the settings), one
   line per word: `word`, how many times it was kept, and when it was last used. The app declares no internet
   permission, so nothing is sent anywhere. It survives updates signed with the same key and is deleted when the app is
-  uninstalled. `Settings` > `Clear learned words` empties it (and shows how many words it holds).
+  uninstalled. `Settings` > `Learned words` opens the editor (below).
 * **What is learned**: only words of letters (an apostrophe or hyphen inside is fine), 2 to 40 characters. Numbers,
   codes, words with digits and keyboard mashing such as `holaaaa` are never learned. Words are stored in lower case.
-* **Where it does not learn**: password, e-mail and URL fields, numeric fields, and anywhere suggestions are off. With
-  `Learn new words` off nothing new is learned, but words already learned keep working until you clear them.
+* **Where it does not learn**: password, e-mail and URL fields, numeric fields, fields that ask for no suggestions
+  (`textNoSuggestions`), and apps that ask for no personalized learning, which is what browsers send in private or
+  incognito mode. With `Learn new words` off nothing new is learned, but words already learned keep working until you
+  clear them.
+* **Editor** (`Settings` > `Learned words`): lists every learned word with how many times it was kept. The search box
+  filters as you type and ignores accents and case (`martin` finds `martín`). Typing a new word shows an `Add` button
+  (or press Enter) to teach it by hand. The delete button removes a word, with `Undo` for a few seconds. The menu sorts
+  by A to Z, most used or most recent, and `Clear all words` empties the list after asking. Changes apply immediately
+  to the keyboard and to the red-underline spell checker.
 * **Limits**: at most 3,000 entries. When full, words that were never learned go first (oldest first), then learned
   words nobody has used for the longest time. Words seen once or twice and then abandoned expire after 90 days.
 * **Which words it can learn by repetition**: only those that are kept as typed. A name close to a dictionary word
@@ -221,6 +232,9 @@ not read (see [Known issues](#known-issues)). The keyboard keeps its own list in
   itself, which lags behind fast typing. It now works relative to the real cursor (not yet confirmed on a device, see
   [Known issues](#known-issues)).
 * **Words glued together while deleting letters**: after a backspace the keyboard re-read the text to find the word to keep editing. Many editors (WebView, Chrome-based fields) answer that read with the text from before the delete, so it removed one character too many (the space) and brought the deleted letter back. It now reads the text once, before changing anything.
+* **English contractions broken by the spacebar**: the apostrophe ended the word, so the part after it was "corrected"
+  on its own (`don't` became `don'the`, `it's` became `it'so`, `I'm` became `I'me`). Also `dont` was corrected to
+  `font` instead of `don't`, and a typed apostrophe could be dropped by a correction (`geht's` became `gehst`).
 * **Auto-capitalization lagging behind fast typing**: it is now re-checked right after a punctuation mark or space,
   instead of waiting for the editor's asynchronous selection callback.
 * **No capital after `...`** (see Typing behaviour).
@@ -278,6 +292,11 @@ To build the dictionaries locally you need `bash`, `curl`, `python3` and the `hu
 * `Auto-correction` and `Dictionary shortcuts` do the same thing on the spacebar (both apply the best suggestion, and
   the shortcut one runs first), so turning off only `Auto-correction` while `Dictionary shortcuts` is on does not stop
   corrections. Both are on by default.
+* An apostrophe at the start of a word is always an opening quote, so archaic forms such as `'tis` are still
+  "corrected". German forms such as `geht's` are only known for the common verbs listed in `scripts/extra-words/de.txt`;
+  any other is left as typed (never "corrected" away) and can be learned.
+* Fields that ask for "no suggestions" still get suggestions and autocorrection (only learning respects the flag),
+  because the keyboard shows them in any normal text field on purpose.
 * Undoing a correction works for corrections made by the spacebar, not for words picked from the suggestions bar.
 * Digits duplication in Telegram login fields on Android < 15 (inherited from upstream, not re-checked)
 

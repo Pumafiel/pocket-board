@@ -20,10 +20,25 @@
     <string name="ime_dict_shortcuts_summary">Spacebar automatically inserts words from user\'s dict</string>
     <string name="ime_learn_words">Learn new words</string>
     <string name="ime_learn_words_summary">Stop correcting names and slang you type often, or that you restore with Backspace right after a correction. The keyboard keeps them on this phone.</string>
-    <string name="ime_clear_learned_words">Clear learned words</string>
+    <string name="ime_learned_words">Learned words</string>
+    <string name="ime_learned_words_summary">%1$d words. View, search, add or delete them.</string>
+    <string name="ime_learned_words_search_hint">Search or add a word</string>
+    <string name="ime_learned_words_add">Add</string>
+    <string name="ime_learned_words_delete">Delete word</string>
+    <string name="ime_learned_words_empty">No learned words yet. A word is learned when you keep typing it, or when you press Backspace right after a correction to put it back.</string>
+    <string name="ime_learned_words_no_match">No words match</string>
+    <string name="ime_learned_words_no_match_add">No words match. Press Add to learn it.</string>
     <string name="ime_learned_words_count">%1$d learned words</string>
+    <string name="ime_learned_words_shown">%1$d of %2$d words</string>
+    <string name="ime_learned_words_times">×%1$d</string>
+    <string name="ime_learned_words_added">Added: %1$s</string>
+    <string name="ime_learned_words_deleted">Deleted: %1$s</string>
+    <string name="ime_learned_words_undo">Undo</string>
+    <string name="ime_learned_words_sort_az">Sort: A to Z</string>
+    <string name="ime_learned_words_sort_most_used">Sort: most used</string>
+    <string name="ime_learned_words_sort_recent">Sort: most recent</string>
+    <string name="ime_clear_learned_words">Clear learned words</string>
     <string name="ime_clear_learned_words_confirm">Delete all the words the keyboard has learned? They will be corrected again.</string>
-    <string name="ime_learned_words_cleared">Learned words cleared</string>
     <string name="ime_auto_capitalization">Auto-capitalization</string>
     <string name="ime_auto_capitalization_summary">Capitalize the first word of each sentence</string>
     <string name="ime_double_space_period">Double-space period</string>
@@ -115,7 +130,7 @@
     <string name="ime_auto_correction_prefs_key" translatable="false">ime_prefs_auto_correction</string>
     <string name="ime_dict_shortcuts_prefs_key" translatable="false">ime_prefs_dict_shortcuts</string>
     <string name="ime_learn_words_prefs_key" translatable="false">ime_prefs_learn_words</string>
-    <string name="ime_clear_learned_words_prefs_key" translatable="false">ime_prefs_clear_learned_words</string>
+    <string name="ime_learned_words_prefs_key" translatable="false">ime_prefs_learned_words</string>
     <string name="ime_auto_capitalization_prefs_key" translatable="false">ime_prefs_auto_capitalization</string>
     <string name="ime_double_space_period_prefs_key" translatable="false">ime_prefs_double_space_period</string>
     <string name="ime_show_layout_toast_prefs_key" translatable="false">ime_prefs_show_layout_toast</string>

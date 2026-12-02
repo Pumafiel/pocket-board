@@ -151,7 +151,9 @@ public class CharacterUtils {
 
         for (int i = codePoints.length - 1; i >= 0; i--) {
             int codePoint = codePoints[i];
+            boolean wordApostrophe = isApostrophe(codePoint) && i > 0 && Character.isLetter(codePoints[i - 1]);
             if (!Character.isLetterOrDigit(codePoint) &&
+                    !wordApostrophe &&
                     !nonLetterAndDigitExclusions.contains(new String(Character.toChars(codePoint)))) {
                 return charCounter;
             }
@@ -159,6 +161,24 @@ public class CharacterUtils {
         }
 
         return 0;
+    }
+
+    /**
+     * Apostrophe as typed on a keyboard. Inside a word ("don't", "it's") it is part of the
+     * word; at the start of one ("'hello'") it is a quotation mark.
+     */
+    public static boolean isApostrophe(int codePoint) {
+        return codePoint == '\'';
+    }
+
+    /**
+     * True when the last character is a letter.
+     */
+    public static boolean endsWithLetter(CharSequence str) {
+        if (str == null || str.length() == 0) {
+            return false;
+        }
+        return Character.isLetter(Character.codePointBefore(str, str.length()));
     }
 
     /**

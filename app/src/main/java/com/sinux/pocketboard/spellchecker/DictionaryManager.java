@@ -258,6 +258,25 @@ public class DictionaryManager {
         LinkedHashSet<String> candidates =
                 new LinkedHashSet<>();
 
+        /*
+         * "dont" -> "don't", "im" -> "i'm": typing without the
+         * apostrophe is by far the most common way to get a
+         * contraction wrong, and it must win over look-alike words
+         * such as "font". Only applies when the input is not itself a
+         * word (so "its" stays "its").
+         */
+        String apostropheForm =
+                dictionary.restoreApostrophe(
+                        normalizedWord
+                );
+
+        if (apostropheForm != null) {
+
+            candidates.add(
+                    apostropheForm
+            );
+        }
+
         addPrefixCandidates(
                 dictionary,
                 normalizedWord,
@@ -316,6 +335,41 @@ public class DictionaryManager {
                         resultLimit,
                         dictionary
                 );
+
+        /*
+         * Never correct away an apostrophe the user typed: "geht's"
+         * must not become "gehst". If the word has one, only candidates
+         * that keep an apostrophe stay (e.g. "don'" -> "don't").
+         */
+        if (normalizedWord.indexOf('\'') >= 0) {
+
+            List<String> keepingApostrophe =
+                    new ArrayList<>();
+
+            for (String candidate : ranked) {
+
+                if (candidate.indexOf('\'') >= 0) {
+
+                    keepingApostrophe.add(
+                            candidate
+                    );
+                }
+            }
+
+            ranked = keepingApostrophe;
+        }
+
+        if (apostropheForm != null) {
+
+            ranked = new ArrayList<>(ranked);
+
+            ranked.remove(apostropheForm);
+            ranked.add(0, apostropheForm);
+
+            while (ranked.size() > resultLimit) {
+                ranked.remove(ranked.size() - 1);
+            }
+        }
 
         return applyCapitalization(
                 ranked,
@@ -1822,6 +1876,80 @@ public class DictionaryManager {
         boolean isEmpty() {
 
             return words.length == 0;
+        }
+
+        /*
+         * Built on first use: apostrophe-less spelling -> the word with
+         * its apostrophe ("dont" -> "don't"), only for spellings that
+         * are not words themselves. When several words share a
+         * spelling, the most used one wins.
+         */
+        private java.util.Map<String, String> apostropheForms;
+
+        String restoreApostrophe(
+                String word) {
+
+            if (apostropheForms == null) {
+
+                java.util.Map<String, String> forms =
+                        new java.util.HashMap<>();
+
+                java.util.Map<String, Integer> bestRank =
+                        new java.util.HashMap<>();
+
+                for (int i = 0;
+                     i < words.length;
+                     i++) {
+
+                    String candidate = words[i];
+
+                    if (candidate.indexOf('\'') < 0) {
+                        continue;
+                    }
+
+                    String stripped =
+                            candidate.replace(
+                                    "'",
+                                    ""
+                            );
+
+                    if (stripped.isEmpty()
+                            || indexOf(stripped) >= 0) {
+
+                        continue;
+                    }
+
+                    int rank =
+                            i < ranks.length
+                                    ? ranks[i]
+                                    : UNKNOWN_RANK;
+
+                    Integer previous =
+                            bestRank.get(
+                                    stripped
+                            );
+
+                    if (previous == null
+                            || rank < previous) {
+
+                        forms.put(
+                                stripped,
+                                candidate
+                        );
+
+                        bestRank.put(
+                                stripped,
+                                rank
+                        );
+                    }
+                }
+
+                apostropheForms = forms;
+            }
+
+            return apostropheForms.get(
+                    word
+            );
         }
 
         String get(

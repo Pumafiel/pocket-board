@@ -32,6 +32,11 @@
 
         </activity>
 
+        <activity
+            android:name=".preferences.LearnedWordsActivity"
+            android:label="@string/ime_learned_words"
+            android:exported="false" />
+
         <!-- PocketBoard keyboard -->
         <service
             android:name=".PocketBoardIME"

@@ -1,6 +1,7 @@
 package com.sinux.pocketboard.input.handler;
 
 import android.os.SystemClock;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.inputmethod.EditorInfo;
@@ -213,10 +214,22 @@ public class KeyboardInputHandler {
                         && preferencesHolder
                         .isAutoCorrectionEnabled();
 
+        /*
+         * Learning is stricter than showing suggestions: besides
+         * passwords, e-mail and URL fields (no composing at all), it
+         * also stays off when the field asks for "no suggestions" and
+         * when the app asks for no personalized learning, which is
+         * what browsers send in private/incognito mode.
+         */
         learnWords =
                 composingEnabled
                         && preferencesHolder
-                        .isLearnWordsEnabled();
+                        .isLearnWordsEnabled()
+                        && (attribute == null
+                        || ((attribute.inputType
+                        & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0
+                        && (attribute.imeOptions
+                        & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0));
 
         lastAutoCorrection = null;
         skipAutocorrectWord = null;
@@ -1590,6 +1603,24 @@ public class KeyboardInputHandler {
             return;
         }
 
+        /*
+         * An apostrophe that follows a letter is part of the word
+         * ("don't", "it's", "I'm"). Treating it as a word break made
+         * the part after it ("t", "s", "m") a word of its own, which
+         * the spacebar then "corrected" ("don'the", "it'so"). One at
+         * the start of a word is an opening quote and still breaks.
+         * Decided BEFORE appending, from what is already composed.
+         */
+        boolean joinsWord =
+                CharacterUtils
+                        .isApostrophe(
+                                character
+                        )
+                        && CharacterUtils
+                        .endsWithLetter(
+                                textComposer
+                        );
+
         textComposer.appendCodePoint(
                 character
         );
@@ -1602,6 +1633,7 @@ public class KeyboardInputHandler {
         if (!Character.isLetterOrDigit(
                 character
         )
+                && !joinsWord
                 && !nonLetterOrDigitExclusions.contains(
                 new String(
                         Character.toChars(
@@ -1873,6 +1905,21 @@ public class KeyboardInputHandler {
     private boolean handleDictAndAutocorrection() {
 
         if (!composingEnabled) {
+            return false;
+        }
+
+        /*
+         * A word that ends in an apostrophe ("dogs'") is a possessive
+         * or a quotation, not a typo: the engine would "correct" it by
+         * dropping the apostrophe.
+         */
+        if (textComposer.length() > 0
+                && CharacterUtils.isApostrophe(
+                textComposer.charAt(
+                        textComposer.length() - 1
+                )
+        )) {
+
             return false;
         }
 
