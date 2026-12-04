@@ -1,6 +1,8 @@
 package com.sinux.pocketboard.preferences;
 
 import android.Manifest;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -17,7 +19,9 @@ import androidx.preference.SwitchPreference;
 
 import com.sinux.pocketboard.R;
 import com.sinux.pocketboard.spellchecker.LearnedWords;
+import com.sinux.pocketboard.utils.DebugTrace;
 import com.sinux.pocketboard.utils.InputUtils;
+import com.sinux.pocketboard.utils.ToastMessageUtils;
 
 public class PreferencesFragment extends PreferenceFragmentCompat {
 
@@ -40,6 +44,7 @@ public class PreferencesFragment extends PreferenceFragmentCompat {
         initPhoneControlPref(context);
         initShowPanelPref();
         initLearnedWordsPref(context);
+        initCopyDebugTracePref(context);
 
         updateInputSubtypesPrefSummary();
     }
@@ -55,6 +60,30 @@ public class PreferencesFragment extends PreferenceFragmentCompat {
 
         pref.setOnPreferenceClickListener(preference -> {
             startActivity(new Intent(context, LearnedWordsActivity.class));
+            return true;
+        });
+    }
+
+    private void initCopyDebugTracePref(Context context) {
+        Preference pref = findPreference(getString(R.string.ime_copy_debug_trace_prefs_key));
+
+        if (pref == null) {
+            return;
+        }
+
+        pref.setOnPreferenceClickListener(preference -> {
+            if (DebugTrace.lineCount() == 0) {
+                ToastMessageUtils.showMessage(context, R.string.ime_debug_trace_empty);
+                return true;
+            }
+
+            ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("PocketBoard typing trace", DebugTrace.dump()));
+                ToastMessageUtils.showMessage(context, R.string.ime_debug_trace_copied);
+            }
+
             return true;
         });
     }

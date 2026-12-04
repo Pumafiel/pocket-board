@@ -454,6 +454,34 @@ public class KeyboardInputHandler {
 
         if (composingEnabled) {
 
+            /*
+             * The "suggestion" is often the word that is already
+             * there (every valid word is its own first suggestion).
+             * Re-sending the same text as composing and committing it
+             * again does nothing useful and gives the editor more
+             * chances to move the cursor, so just end the composition.
+             */
+            boolean unchanged =
+                    !appendSpace
+                            && textComposer.length() > 0
+                            && TextUtils.equals(
+                            textComposer,
+                            text
+                    );
+
+            if (unchanged) {
+
+                textComposer.setLength(0);
+
+                inputConnection
+                        .finishComposingText();
+
+                multipressController.reset();
+                keyIterationCounter = 0;
+
+                return;
+            }
+
             textComposer.setLength(0);
             textComposer.append(text);
 
@@ -1133,6 +1161,14 @@ public class KeyboardInputHandler {
 
         } else {
 
+            /*
+             * Finishing the word and typing the space is ONE change as
+             * far as the app is concerned. Sent as separate calls, some
+             * editors (web views especially) handle the half-done state
+             * in between and the cursor can end up in the wrong place.
+             */
+            inputConnection.beginBatchEdit();
+
             if (composingEnabled) {
 
                 if (!handleDictAndAutocorrection()) {
@@ -1148,6 +1184,8 @@ public class KeyboardInputHandler {
                     " ",
                     1
             );
+
+            inputConnection.endBatchEdit();
         }
 
         // Same reasoning as in handlePunctuationCharacter(): a space

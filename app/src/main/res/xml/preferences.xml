@@ -42,6 +42,16 @@
             android:title="@string/ime_learned_words" />
 
         <SwitchPreference
+            android:key="@string/ime_debug_trace_prefs_key"
+            android:defaultValue="false"
+            android:title="@string/ime_debug_trace"
+            android:summary="@string/ime_debug_trace_summary" />
+
+        <Preference
+            android:key="@string/ime_copy_debug_trace_prefs_key"
+            android:title="@string/ime_copy_debug_trace" />
+
+        <SwitchPreference
             android:key="@string/ime_auto_capitalization_prefs_key"
             android:defaultValue="true"
             android:title="@string/ime_auto_capitalization"

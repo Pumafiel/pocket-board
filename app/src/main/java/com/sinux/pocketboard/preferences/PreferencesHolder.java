@@ -28,6 +28,7 @@ public class PreferencesHolder implements SharedPreferences.OnSharedPreferenceCh
     private final String autoCorrectionKey;
     private final String dictShortcutsKey;
     private final String learnWordsKey;
+    private final String debugTraceKey;
     private final String autoCapitalizationKey;
     private final String doubleSpacePeriodKey;
     private final String layoutChangeIndicationKey;
@@ -58,6 +59,7 @@ public class PreferencesHolder implements SharedPreferences.OnSharedPreferenceCh
         autoCorrectionKey = context.getString(R.string.ime_auto_correction_prefs_key);
         dictShortcutsKey = context.getString(R.string.ime_dict_shortcuts_prefs_key);
         learnWordsKey = context.getString(R.string.ime_learn_words_prefs_key);
+        debugTraceKey = context.getString(R.string.ime_debug_trace_prefs_key);
         autoCapitalizationKey = context.getString(R.string.ime_auto_capitalization_prefs_key);
         doubleSpacePeriodKey = context.getString(R.string.ime_double_space_period_prefs_key);
         layoutChangeIndicationKey = context.getString(R.string.ime_show_layout_toast_prefs_key);
@@ -98,6 +100,10 @@ public class PreferencesHolder implements SharedPreferences.OnSharedPreferenceCh
 
     public boolean isAutoCorrectionEnabled() {
         return (boolean) prefValues.computeIfAbsent(autoCorrectionKey, key -> getValue(key, Boolean.class, true));
+    }
+
+    public boolean isDebugTraceEnabled() {
+        return (boolean) prefValues.computeIfAbsent(debugTraceKey, key -> getValue(key, Boolean.class, false));
     }
 
     public boolean isLearnWordsEnabled() {

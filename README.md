@@ -83,8 +83,9 @@ is displayed. To go back to normal mode just press `SYM` again.
   never touches anything else, and any other key you press first cancels it.
 * **Learned words** (Settings, `Learn new words`): a word the dictionary does not know becomes known when you undo a
   correction of it, or after you keep it as typed three times (a typo is rarely typed identically three times; a name
-  or a slang word usually is). Learned words are no longer corrected or underlined, are offered as completions and as
-  corrections for near misses, and count for every language. See [Learned words](#learned-words) for storage and limits.
+  or a slang word usually is). Learned words are no longer corrected or underlined, are offered as completions (from
+  three typed letters on, so ordinary short words such as `la` or `el` are not crowded out) and as corrections for near
+  misses, and count for every language. See [Learned words](#learned-words) for storage and limits.
 
 * **Multipress speed** (Settings, Input Settings): the maximum time, in milliseconds, between presses of the same key
   for it to count as the next step of its alternate-character cycle (for example `u`, `ú`, `ü`). Range 150-1200 ms,
@@ -206,6 +207,24 @@ not read (see [Known issues](#known-issues)). The keyboard keeps its own list in
   correction with `Backspace` once. A word far from every dictionary word is not corrected at all and is learned after
   three uses.
 
+## Typing trace (for bug reports)
+
+For problems that cannot be reproduced from the outside, such as the cursor jumping backwards while typing, the
+keyboard can record what happens. It is **off by default**.
+
+1. `Settings` > `Record typing trace` on.
+2. Reproduce the problem in the app where it happens (a few words are enough).
+3. `Settings` > `Copy typing trace`, then paste it where you report the bug.
+
+The trace lists, in order, the keys that reached the keyboard (including cursor keys that a keyboard gesture might
+send), what the keyboard asked the app to do (compose, commit, delete, batch), and where the app said the cursor ended
+up. Lines that show the cursor going back are marked with `<<<`. Together they show whether a jump came from the
+keyboard, from the app, or from something else.
+
+Privacy: it never records the text. Letters are shown as `L`, digits as `D` and other characters as `p`, and letter and
+digit keys are not named. It records nothing in password, e-mail and address fields, keeps only the last 400 lines in
+memory (nothing is written to disk), and everything is cleared when the setting is switched off.
+
 # What changed compared to upstream
 
 ## Added
@@ -232,6 +251,11 @@ not read (see [Known issues](#known-issues)). The keyboard keeps its own list in
   itself, which lags behind fast typing. It now works relative to the real cursor (not yet confirmed on a device, see
   [Known issues](#known-issues)).
 * **Words glued together while deleting letters**: after a backspace the keyboard re-read the text to find the word to keep editing. Many editors (WebView, Chrome-based fields) answer that read with the text from before the delete, so it removed one character too many (the space) and brought the deleted letter back. It now reads the text once, before changing anything.
+* **Cursor jumping back after a one-letter word** (`a donde` ended up as `dondea`): not confirmed fixed. Nothing in the
+  keyboard moves the cursor on its own, so the likely cause is how the keyboard and the app exchange edits. The
+  spacebar now finishes the word and types the space as one transaction, and no longer re-sends the same text to the
+  app when the word needs no correction (every valid word is its own first suggestion). If it still happens, use the
+  typing trace above.
 * **English contractions broken by the spacebar**: the apostrophe ended the word, so the part after it was "corrected"
   on its own (`don't` became `don'the`, `it's` became `it'so`, `I'm` became `I'me`). Also `dont` was corrected to
   `font` instead of `don't`, and a typed apostrophe could be dropped by a correction (`geht's` became `gehst`).
@@ -277,6 +301,8 @@ To build the dictionaries locally you need `bash`, `curl`, `python3` and the `hu
 
 # Known issues
 
+* A cursor jump after a short word followed by a space (`a `, `y `) was reported twice and is not confirmed fixed
+  (see Fixed). It helps to know which app or field it happens in, and to attach the typing trace.
 * A cursor jump related to the `SPACE` key was reported. Two likely causes were fixed (see Fixed), but it has not been
   confirmed as resolved on a device. If you still see it, note what you typed before and after the space.
 * Suggestion accuracy is weakest for a missing letter and for two errors in the same word (see

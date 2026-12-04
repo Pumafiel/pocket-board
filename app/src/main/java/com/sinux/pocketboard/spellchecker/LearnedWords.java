@@ -243,7 +243,11 @@ public final class LearnedWords {
                 continue;
             }
 
-            boolean completion = word.startsWith(typed);
+            // Two letters ("la", "el") is too little to offer a learned
+            // word as a completion; they are ordinary short words.
+            boolean completion =
+                    typed.length() >= 3
+                            && word.startsWith(typed);
 
             boolean nearby =
                     !completion

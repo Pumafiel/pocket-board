@@ -21,7 +21,9 @@ import com.sinux.pocketboard.input.handler.KeyboardInputHandler;
 import com.sinux.pocketboard.input.MetaKeyManager;
 import com.sinux.pocketboard.preferences.PreferencesHolder;
 import com.sinux.pocketboard.ui.InputView;
+import com.sinux.pocketboard.utils.DebugTrace;
 import com.sinux.pocketboard.utils.InputUtils;
+import com.sinux.pocketboard.utils.TracingInputConnection;
 import com.sinux.pocketboard.utils.ToastMessageUtils;
 
 import java.util.Arrays;
@@ -120,12 +122,40 @@ public class PocketBoardIME extends InputMethodService {
         return inputView;
     }
 
+    /**
+     * The real connection, or one that also writes the typing trace
+     * when the user has switched that on (see DebugTrace).
+     */
+    @Override
+    public InputConnection getCurrentInputConnection() {
+
+        InputConnection connection =
+                super.getCurrentInputConnection();
+
+        if (connection != null
+                && DebugTrace.isEnabled()) {
+
+            return new TracingInputConnection(
+                    connection
+            );
+        }
+
+        return connection;
+    }
+
     @Override
     public void onStartInput(
             EditorInfo attribute,
             boolean restarting) {
 
         super.onStartInput(
+                attribute,
+                restarting
+        );
+
+        DebugTrace.onStartInput(
+                preferencesHolder
+                        .isDebugTraceEnabled(),
                 attribute,
                 restarting
         );
@@ -286,6 +316,12 @@ public class PocketBoardIME extends InputMethodService {
     public boolean onKeyDown(
             int keyCode,
             KeyEvent event) {
+
+        DebugTrace.key(
+                true,
+                keyCode,
+                event.getRepeatCount()
+        );
 
         switch (keyCode) {
 
@@ -457,6 +493,12 @@ public class PocketBoardIME extends InputMethodService {
             int keyCode,
             KeyEvent event) {
 
+        DebugTrace.key(
+                false,
+                keyCode,
+                event.getRepeatCount()
+        );
+
         switch (keyCode) {
 
             case KeyEvent.KEYCODE_VOLUME_UP:
@@ -570,6 +612,15 @@ public class PocketBoardIME extends InputMethodService {
             int candidatesEnd) {
 
         super.onUpdateSelection(
+                oldSelStart,
+                oldSelEnd,
+                newSelStart,
+                newSelEnd,
+                candidatesStart,
+                candidatesEnd
+        );
+
+        DebugTrace.selection(
                 oldSelStart,
                 oldSelEnd,
                 newSelStart,

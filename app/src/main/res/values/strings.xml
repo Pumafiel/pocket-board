@@ -20,6 +20,11 @@
     <string name="ime_dict_shortcuts_summary">Spacebar automatically inserts words from user\'s dict</string>
     <string name="ime_learn_words">Learn new words</string>
     <string name="ime_learn_words_summary">Stop correcting names and slang you type often, or that you restore with Backspace right after a correction. The keyboard keeps them on this phone.</string>
+    <string name="ime_debug_trace">Record typing trace</string>
+    <string name="ime_debug_trace_summary">For bug reports. Records which keys arrive and what the keyboard asks the app to do, with letters shown as L and digits as D. Off by default, kept only in memory, never recorded in password, e-mail or address fields, and cleared when switched off.</string>
+    <string name="ime_copy_debug_trace">Copy typing trace</string>
+    <string name="ime_debug_trace_copied">Typing trace copied</string>
+    <string name="ime_debug_trace_empty">Nothing recorded yet</string>
     <string name="ime_learned_words">Learned words</string>
     <string name="ime_learned_words_summary">%1$d words. View, search, add or delete them.</string>
     <string name="ime_learned_words_search_hint">Search or add a word</string>
@@ -131,6 +136,8 @@
     <string name="ime_dict_shortcuts_prefs_key" translatable="false">ime_prefs_dict_shortcuts</string>
     <string name="ime_learn_words_prefs_key" translatable="false">ime_prefs_learn_words</string>
     <string name="ime_learned_words_prefs_key" translatable="false">ime_prefs_learned_words</string>
+    <string name="ime_debug_trace_prefs_key" translatable="false">ime_prefs_debug_trace</string>
+    <string name="ime_copy_debug_trace_prefs_key" translatable="false">ime_prefs_copy_debug_trace</string>
     <string name="ime_auto_capitalization_prefs_key" translatable="false">ime_prefs_auto_capitalization</string>
     <string name="ime_double_space_period_prefs_key" translatable="false">ime_prefs_double_space_period</string>
     <string name="ime_show_layout_toast_prefs_key" translatable="false">ime_prefs_show_layout_toast</string>
